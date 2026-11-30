@@ -1,212 +1,41 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>منصة العهد</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #f7f5fb;
-      color: #29243a;
-    }
-
-    .card {
-      width: min(420px, 92%);
-      background: white;
-      padding: 35px;
-      border-radius: 18px;
-      box-shadow: 0 8px 35px #29243a12;
-    }
-
-    h1 {
-      color: #6246a5;
-      text-align: center;
-      margin-bottom: 8px;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: #777;
-      margin-bottom: 28px;
-    }
-
-    label {
-      display: block;
-      margin: 15px 0 7px;
-    }
-
-    input {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #ddd;
-      border-radius: 9px;
-      font-size: 15px;
-    }
-
-    button {
-      width: 100%;
-      padding: 13px;
-      margin-top: 20px;
-      border: none;
-      border-radius: 9px;
-      background: #6246a5;
-      color: white;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
-
-    #message {
-      margin-top: 15px;
-      text-align: center;
-      color: #b42318;
-      font-size: 14px;
-    }
-
-    #dashboard {
-      text-align: center;
-    }
-
-    .role {
-      background: #f0ebfa;
-      padding: 12px;
-      border-radius: 9px;
-      margin-top: 20px;
-    }
-
-    .logout {
-      background: #777;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كتلة العهد الطلابي — البرنامج الثقافي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-  <main class="card">
-    <section id="login">
-      <h1>منصة العهد</h1>
-      <p class="subtitle">أهلًا بك، سجّل الدخول للمتابعة</p>
-
+<div class="bg-watermark"></div>
+<main class="container">
+  <div id="loginView" class="gate-wrapper">
+    <section class="gate-card">
+      <div class="gate-head"><img src="images/alahed-logo.jpeg"><h1>كتلة العهد الطلابي</h1><p>اللجنة الثقافية — البرنامج الثقافي</p></div>
+      <div class="auth-tabs"><button id="loginTab" class="auth-tab-btn active">تسجيل الدخول</button><button id="forgotTab" class="auth-tab-btn">استعادة كلمة السر</button></div>
+      <div id="alert" class="alert-box" style="display:none"></div>
       <form id="loginForm">
-        <label for="email">البريد الإلكتروني</label>
-        <input
-          id="email"
-          type="email"
-          required
-          autocomplete="username"
-          placeholder="name@example.com"
-        >
-
-        <label for="password">كلمة المرور</label>
-        <input
-          id="password"
-          type="password"
-          required
-          autocomplete="current-password"
-          placeholder="كلمة المرور"
-        >
-
-        <button id="loginButton" type="submit">
-          تسجيل الدخول
-        </button>
-
-        <p id="message"></p>
+        <div class="form-group"><label>البريد الإلكتروني</label><input id="email" type="email" placeholder="example@gmail.com" required></div>
+        <div class="form-group"><label>كلمة السر</label><input id="password" type="password" placeholder="••••••••" required></div>
+        <button class="btn btn-red" type="submit" style="width:100%;justify-content:center">دخول إلى البرنامج</button>
+      </form>
+      <form id="forgotForm" style="display:none">
+        <div class="info-note">أدخل بريدك الإلكتروني المسجل في الحساب، وسيصلك رابط لإعادة تعيين كلمة السر.</div>
+        <div class="form-group"><label>البريد الإلكتروني</label><input id="resetEmail" type="email" placeholder="example@gmail.com" required></div>
+        <button class="btn btn-green" type="submit" style="width:100%;justify-content:center">إرسال رابط الاستعادة</button>
       </form>
     </section>
+  </div>
 
-    <section id="dashboard" hidden>
-      <h1>أهلًا بك في منصة العهد</h1>
-      <p id="userName"></p>
-
-      <div class="role">
-        دور الحساب: <strong id="userRole"></strong>
-      </div>
-
-      <p>تم تسجيل الدخول بنجاح.</p>
-
-      <button id="logoutButton" class="logout">
-        تسجيل الخروج
-      </button>
-    </section>
-  </main>
-
-  <script type="module">
-    import {
-      signIn,
-      signOut,
-      getMyProfile
-    } from "./members-api.js";
-
-    const loginForm = document.getElementById("loginForm");
-    const loginSection = document.getElementById("login");
-    const dashboard = document.getElementById("dashboard");
-    const message = document.getElementById("message");
-    const loginButton = document.getElementById("loginButton");
-
-    loginForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      message.textContent = "";
-      loginButton.disabled = true;
-      loginButton.textContent = "جاري تسجيل الدخول...";
-
-      try {
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
-
-        await signIn(email, password);
-
-        const profile = await getMyProfile();
-
-        document.getElementById("userName").textContent =
-          profile.full_name || "مرحبًا بك";
-
-        document.getElementById("userRole").textContent =
-          profile.roleCode || "غير محدد";
-
-        loginSection.hidden = true;
-        dashboard.hidden = false;
-
-      } catch (error) {
-        message.textContent =
-          error.message || "تعذّر تسجيل الدخول، حاول مرة أخرى.";
-      } finally {
-        loginButton.disabled = false;
-        loginButton.textContent = "تسجيل الدخول";
-      }
-    });
-
-    document.getElementById("logoutButton")
-      .addEventListener("click", async () => {
-        try {
-          await signOut();
-          dashboard.hidden = true;
-          loginSection.hidden = false;
-          loginForm.reset();
-          message.textContent = "";
-        } catch (error) {
-          alert(error.message || "تعذّر تسجيل الخروج");
-        }
-      });
-  </script>
+  <div id="appView" style="display:none">
+    <nav class="navbar">
+      <div class="nav-brand"><img src="images/alahed-logo.jpeg" class="nav-logo"><div class="nav-title"><h1>كتلة العهد الطلابي</h1><span>اللجنة الثقافية — البرنامج الثقافي</span></div></div>
+      <div class="nav-actions"><span class="uni-badge" id="uniBadge"></span><div class="student-pill">مرحباً، <strong id="nameBadge"></strong></div><button id="logoutBtn" class="btn-logout">خروج</button></div>
+    </nav>
+    <div id="memberView"></div>
+    <div id="adminView" style="display:none"></div>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
 </body>
 </html>
